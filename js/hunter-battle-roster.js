@@ -5,7 +5,7 @@
   ACH_BADGE_DEFS.concat(KOTSU_IMG_DEFS).forEach(function(def){
     roster[def.key]={key:def.key,name:hunterCreatureName(def),reference:def.axis?kotsuImgSrc(def):def.img,
       sprite:'img/battle/'+def.key+'.png',course:def.mode||def.kind,training:!!def.axis,
-      place:(def.mode||def.kind)==='borrow'?'mountain':(def.mode==='mix'?'stars':'forest')};
+      place:['easy_all','no_bottom_07','no_bottom_08','borrow_bottom_01','borrow_top_15'].indexOf(def.key)>=0?'sea':(def.mode||def.kind)==='borrow'?'mountain':(def.mode==='mix'?'stars':'forest')};
   });
   var normal={no:['easy_20','easy_all'],ten:['ten_all'],borrow:['hard_20','hard_all'],mix:['mix_20','mix_all']};
   function resolve(session,mode,course,kotsu){

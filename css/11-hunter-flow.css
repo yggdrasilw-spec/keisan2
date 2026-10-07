@@ -1,4 +1,25 @@
 /* A landscape workspace; phones keep a single readable column. */
+/* Practice choices stay in the same place across subtraction kinds. */
+.hunter-activity-panel .page-head{align-items:center;margin-bottom:20px;gap:18px}
+.hunter-activity-panel h2{margin:0;color:#23473e;font-size:24px}
+#hunter-activity-course{margin:5px 0 0;color:#58736b;font-size:14px;font-weight:700}
+.hunter-practice-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hunter-practice-card{display:flex;align-items:center;gap:16px;min-height:140px;padding:22px;border:1px solid #c5d6c5;border-radius:18px;background:#f3f7ed;color:#23473e;text-align:left;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #d6e1d0}
+.hunter-practice-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#fffdf7;font-size:28px;flex-shrink:0}
+.hunter-practice-card strong,.hunter-practice-card small{display:block}
+.hunter-practice-card strong{font-size:25px;line-height:1.4}
+.hunter-practice-card small{margin-top:6px;font-size:13px;line-height:1.5;color:#58736b}
+.hunter-practice-card b{margin-left:auto;font-size:28px}
+.hunter-practice-card:hover{border-color:#36856e;background:#e8f3e5}
+.hunter-practice-card:disabled{opacity:.55;cursor:default;box-shadow:none}
+.hunter-practice-card:focus-visible,#hunter-course-back:focus-visible{outline:3px solid #36856e;outline-offset:4px}
+.hunter-extra-heading{margin:24px 0 10px;padding-top:18px;border-top:1px solid #dce4d7;color:#58736b;font-weight:800;font-size:13px}
+#home .hunter-activity-panel>.hunter-challenge-launch{width:100%;min-height:64px;margin:0;padding:12px 18px;font-size:16px;justify-content:flex-start}
+.hunter-teacher-settings{margin-top:20px;color:#23473e;break-inside:avoid}
+.hunter-teacher-settings summary{cursor:pointer;font-weight:800;padding:14px;border-radius:12px;background:#edf3e9}
+.hunter-teacher-settings>p{font-size:13px;line-height:1.7}
+@media(max-width:599px){.hunter-practice-cards{grid-template-columns:1fr;gap:10px}.hunter-practice-card{min-height:96px;padding:16px;gap:12px}.hunter-practice-card strong{font-size:22px}.hunter-activity-panel h2{font-size:20px}.hunter-activity-panel .page-head{gap:10px}}
+@media(min-width:800px) and (max-height:650px){.hunter-practice-card{min-height:100px;padding:14px}.hunter-activity-panel .page-head{margin-bottom:12px}.hunter-extra-heading{margin-top:16px;padding-top:12px}}
 [hidden]{display:none!important}
 body:has(#home.on){padding:16px 24px;background:radial-gradient(ellipse at 0 0,#d6eee6,transparent 55%),#f4f5ef}
 #home .hunter-heading{margin:0 0 12px;min-height:48px}
