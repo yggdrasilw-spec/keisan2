@@ -251,7 +251,7 @@
       return value;
     };
     var oldQuestion=showP;
-    showP=function(){var value=oldQuestion();if(practiceOn()&&!sess._sessionEnding)safe(question);return value;};
+    showP=function(){if(sess._countingDown)return;var value=oldQuestion();if(practiceOn()&&!sess._sessionEnding)safe(question);return value;};
     window.addEventListener('resize',scheduleSync);document.addEventListener('visibilitychange',scheduleSync);
     window.addEventListener('hunter-battle-art-ready',scheduleSync);
     reduced.addEventListener('change',scheduleSync);

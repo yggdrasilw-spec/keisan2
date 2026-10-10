@@ -35,6 +35,7 @@
   startSession=function(ps,cap){stopClock();baseStart(ps,cap);};
   var baseQuestion=showP;
   showP=function(){
+    if(sess._countingDown)return;
     if(pending){sess.hunterChallenge=pending;pending=null;sessMode='challenge';}
     if(active() && !sess._sessionEnding && sess.idx>=sess.queue.length && active()==='mugen')sess.queue.push.apply(sess.queue,sh(buildP(gSt.mode)));
     baseQuestion();
@@ -50,7 +51,7 @@
   var baseCheck=chk;
   chk=function(v,btn,p){
     if(!active())return baseCheck(v,btn,p);
-    if(sess._answerSubmitted || sess._sessionEnding || sess.queue[sess.idx]!==p || !document.getElementById('practice').classList.contains('on'))return;
+    if(sess._countingDown || sess._answerSubmitted || sess._sessionEnding || sess.queue[sess.idx]!==p || !document.getElementById('practice').classList.contains('on'))return;
     if(Date.now()-sess.startTime>=limit()){updateClock();return;}
     stopClock();
     if(v!==p.ans){
@@ -76,7 +77,7 @@
     }
     sess._finishRendered=true;
     var count=sess.results.filter(function(r){return r.ok;}).length;
-    var cleared=active()!=='mugen' && count===sess.queue.length;
+    var cleared=!sess._battleQuit && active()!=='mugen' && count>0 && count===sess.queue.length;
     var best=Math.max(count,Number(storageLoadText(bestKey(),'0'))||0);storageSaveText(bestKey(),best);
     var newBadges=[];
     if(cleared){storageSaveText(bestKey()+'_clear','1');newBadges=collectHunterSpeedBadges();}
@@ -90,13 +91,16 @@
     document.getElementById('rv-m').textContent=best+'もん';
     document.getElementById('hunter-result-reward').textContent=modes[active()].name+' ｜ 自己ベスト '+best+'もん';
     show('result');if(cleared)sndHunterPerfect();
-    if(newBadges.length){
+    function showBadge(){
+      if(!newBadges.length || sess!==resultSession || !document.getElementById('result').classList.contains('on'))return;
       var badge=newBadges[0];document.getElementById('hunter-result-reward').textContent+=' ｜ '+badge.title.replace(/\n/g,' ')+' ゲット！';
       if(hunterEffectEnabled('medal'))showGemUnlockEffect(badge.img,badge.title+'\nゲット！',function(){renderAchievementOverview();});
     }
+    var resultSession=sess;
+    if(cleared && hunterEffectEnabled('perfect'))showPerfectEffect(showBadge);else showBadge();
   };
   var baseShow=show;
-  show=function(screen){if(screen!=='practice')stopClock();return baseShow(screen);};
+  show=function(screen){if(screen!=='practice'){stopClock();pending=null;}return baseShow(screen);};
   document.addEventListener('visibilitychange',function(){if(document.hidden && active() && !sess._sessionEnding){sess.challengeReason='画面を はなれたので 終了したよ';finish();}});
   document.addEventListener('DOMContentLoaded',function(){
     var launch=document.createElement('button');launch.id='hunter-challenge-launch';launch.className='hunter-challenge-launch';launch.innerHTML='⚡ <span>限界に ちょうせん<small>神速・超神速・無限</small></span> ›';

@@ -1324,6 +1324,7 @@
 <link rel="stylesheet" href="./css/10-hunter-challenges.css">
 <link rel="stylesheet" href="./css/11-hunter-flow.css">
 <link rel="stylesheet" href="./css/12-hunter-battle.css">
+<link rel="stylesheet" href="./css/13-hunter-session-effects.css">
 </head>
 <body>
 <div id="start-screen" onclick="hikizanStartTap()">
@@ -2687,7 +2688,7 @@ function startSession(ps, limit) {
   document.getElementById('res-again').className='rag';
   document.getElementById('res-back').onclick=function(){show('home');};
   document.getElementById('res-again').onclick=start;
-  show('practice'); showP();
+  show('practice'); beginCountdown(showP);
 }
 
 // ======================================================
@@ -2716,7 +2717,7 @@ function kStart() {
   document.getElementById('res-again').className='rag rag-r';
   document.getElementById('res-back').onclick=function(){show('kotsu-sub');};
   document.getElementById('res-again').onclick=kStart;
-  show('practice'); showP();
+  show('practice'); beginCountdown(showP);
 }
 
 // ======================================================
@@ -2735,6 +2736,7 @@ function fitEq(text) {
 }
 
 function showP() {
+  if (sess._countingDown) return;
   if (sess._sessionEnding || recitationActive()) return;
   // Changing input tabs must not reopen an already submitted question.
   if (sess._answerSubmitted && sess._answeredIndex === sess.idx) return;
@@ -2806,7 +2808,7 @@ function buildA(p) {
 }
 
 function chk(v,btn,p) {
-  if (!sess || sess._answerSubmitted || sess._sessionEnding || recitationActive() || !sess.queue || sess.queue[sess.idx] !== p || !document.getElementById('practice').classList.contains('on')) return;
+  if (!sess || sess._countingDown || sess._answerSubmitted || sess._sessionEnding || recitationActive() || !sess.queue || sess.queue[sess.idx] !== p || !document.getElementById('practice').classList.contains('on')) return;
   sess._answerSubmitted = true;
   sess._answeredIndex = sess.idx;
   sess._calcDone = true;
@@ -2964,11 +2966,13 @@ function renHG(mode,id){
 function show(n){
   if (typeof recitationActive === 'function' && recitationActive()) return;
   if (n !== 'practice') {
+    hideCountdownOverlay();
     clearNextQuestionTimer();
     clearHunterHintTimers();
     if (tIv) { clearInterval(tIv); tIv = null; }
     if (sess && sess.queue) sess._sessionEnding = true;
   }
+  if (n !== 'result') hideHunterPerfectEffect();
   var ss=document.querySelectorAll('.sc');
   for (var i=0;i<ss.length;i++) ss[i].classList.remove('on');
   var el=document.getElementById(n);
@@ -5017,7 +5021,7 @@ function textToHira(txt) {
 <script src="./js/hunter-progression.js"></script>
 <script src="./js/ninja/00-fx-settings.js"></script>
 <script src="./js/ninja/04-settings-fx.js"></script>
-<script src="./js/ninja/08-effects-perfect.js"></script>
+<script src="./js/hunter-session-effects.js"></script>
 <script src="./js/ninja/08-effects-button.js"></script>
 <script src="./js/ninja/09-achievement-effects.js"></script>
 <script src="./js/ninja/09-achievement-effects-gem.js"></script>

@@ -1,0 +1,86 @@
+/* Moonlit magic circles and crystal light, scoped to Hunter's two scenes. */
+.hunter-session-scene[hidden] { display: none; }
+.hunter-session-scene {
+  position: fixed; inset: 0; z-index: 12000; isolation: isolate;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  overflow: hidden; padding: 24px 16px; color: #edfdf9; text-align: center;
+  background: radial-gradient(ellipse at 50% 48%, #204f59 0%, #142e40 44%, #071422 100%);
+  font-weight: 800;
+}
+.hunter-scene-stars {
+  position: absolute; inset: 0; z-index: -1; opacity: .55;
+  background-image: radial-gradient(circle, #c9fff0 1px, transparent 2px), radial-gradient(circle, #e6c881 1px, transparent 2px);
+  background-size: 89px 103px, 137px 151px; background-position: 15px 26px, 58px 74px;
+  mask-image: radial-gradient(ellipse, transparent 12%, black 80%);
+}
+.hunter-scene-ring {
+  position: absolute; width: min(76vw, 62vh, 510px); aspect-ratio: 1;
+  border: 1px solid #87e7d077; border-radius: 50%; z-index: -1;
+  box-shadow: 0 0 50px #7fffe11c, inset 0 0 50px #7fffe11c;
+  animation: hunter-circle-turn 24s linear infinite;
+}
+.hunter-scene-ring::before, .hunter-scene-ring::after {
+  content: ''; position: absolute; inset: 14px; border: 2px dashed #a6f4df66; border-radius: 50%;
+}
+.hunter-scene-ring::after { inset: 34px; border: 1px solid #c2fff044; }
+.hunter-scene-ring span { position: absolute; font-size: 24px; color: #b3ffe7; background: #163445; border-radius: 50%; }
+.hunter-scene-ring span:nth-child(1) { top: -17px; left: calc(50% - 12px); }
+.hunter-scene-ring span:nth-child(2) { right: -12px; top: calc(50% - 17px); }
+.hunter-scene-ring span:nth-child(3) { bottom: -17px; left: calc(50% - 12px); }
+.hunter-scene-ring span:nth-child(4) { left: -12px; top: calc(50% - 17px); }
+.hunter-scene-content { position: relative; width: 100%; max-width: 650px; }
+.hunter-scene-kicker { font-size: clamp(12px, 2.5vw, 16px); letter-spacing: .16em; color: #a3dccf; margin-bottom: 22px; }
+.hunter-scene-crystal {
+  margin: 0 auto 8px; width: clamp(28px, 5vw, 44px); height: clamp(40px, 7vw, 62px);
+  clip-path: polygon(50% 0, 91% 26%, 100% 69%, 50% 100%, 0 69%, 9% 26%);
+  background: conic-gradient(from 25deg, #ebfff9, #80e6cf, #298f9f, #b9ffdf, #f5fffa);
+}
+.hunter-countdown-num {
+  font-size: clamp(76px, 20vw, 150px); line-height: 1.1; font-weight: 800;
+  color: #f1fff9; text-shadow: 0 0 32px #8fffdc77, 0 4px 0 #136b73;
+}
+.hunter-scene-content p { margin-top: 20px; font-size: clamp(14px, 3.5vw, 22px); letter-spacing: .06em; line-height: 1.7; }
+.hunter-number-pop { animation: hunter-number-arrive .42s ease-out both; }
+.hunter-departure-go .hunter-countdown-num { font-size: clamp(38px, 10vw, 76px); color: #ffe49e; text-shadow: 0 0 34px #ffc76666, 0 3px 0 #614f29; }
+.hunter-departure-go .hunter-scene-ring { border-color: #ffe29e; box-shadow: 0 0 80px #ffe29e33; }
+.hunter-scene-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+.hunter-scene-controls button {
+  border: 1px solid #c1f4e566; border-radius: 999px; color: #e3fff7; background: #173a49;
+  min-height: 44px; padding: 10px 20px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.hunter-scene-controls button:focus-visible { outline: 3px solid #ffe49e; outline-offset: 4px; }
+.hunter-perfect-scene { background: radial-gradient(ellipse at 50% 48%, #486146 0%, #17373e 42%, #091824 100%); }
+.hunter-perfect-scene .hunter-scene-ring { width: min(88vw, 74vh, 640px); border-color: #eedc9f88; box-shadow: 0 0 80px #ffe29e33; }
+.hunter-perfect-scene .hunter-scene-crystal { width: 52px; height: 72px; background: conic-gradient(from 25deg, #fff3bd, #e9cb75, #998647, #fff7cf, #fffef6); }
+.hunter-perfect-title { font-size: clamp(38px, 9vw, 74px); line-height: 1.25; margin-top: 18px; color: #ffedac; text-shadow: 0 3px 0 #716029, 0 0 30px #ffdb6755; }
+.hunter-perfect-title span { display: block; animation: hunter-number-arrive .6s ease-out both; }
+.hunter-perfect-title span + span { animation-delay: .35s; }
+.hunter-perfect-scene .hunter-scene-content p { color: #fff4d2; }
+.hunter-perfect-scene small { font-size: clamp(12px, 2.8vw, 16px); font-weight: 600; color: #c8e1cc; }
+.hunter-perfect-motes { position: absolute; inset: 50%; pointer-events: none; }
+.hunter-perfect-motes i {
+  position: absolute; color: #ffe6a1; font-size: clamp(18px, 4vw, 30px); font-style: normal;
+  opacity: 0; animation: hunter-light-release 2.6s ease-out var(--delay) both;
+}
+.hunter-scene-quiet *, .hunter-scene-quiet *::before, .hunter-scene-quiet *::after { animation: none !important; }
+.hunter-scene-quiet .hunter-perfect-motes { display: none; }
+@keyframes hunter-circle-turn { to { transform: rotate(360deg); } }
+@keyframes hunter-number-arrive { from { opacity: 0; transform: scale(.7) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes hunter-light-release {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(-30px) rotate(calc(-1 * var(--angle))); }
+  25% { opacity: .85; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(min(-38vw, -32vh)) rotate(calc(-1 * var(--angle))); }
+}
+@media (max-height: 520px) {
+  .hunter-session-scene { padding: 12px; }
+  .hunter-scene-kicker { margin-bottom: 6px; }
+  .hunter-scene-crystal, .hunter-perfect-scene .hunter-scene-crystal { width: 24px; height: 34px; }
+  .hunter-countdown-num { font-size: 72px; }
+  .hunter-perfect-title { font-size: 38px; margin-top: 8px; }
+  .hunter-scene-content p { margin-top: 8px; font-size: 14px; }
+  .hunter-scene-controls { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hunter-session-scene *, .hunter-session-scene *::before, .hunter-session-scene *::after { animation: none !important; }
+  .hunter-perfect-motes { display: none; }
+}

@@ -107,7 +107,7 @@ function hunterFinishOutcome() {
   var total = results.length, correct = results.filter(function(r) {return r.ok;}).length;
   var acc = total ? Math.round(correct / total * 100) : 0;
   var elapsed = results.reduce(function(sum,r) {return sum+r.el;},0);
-  var completed = total > 0 && total === session.queue.length;
+  var completed = !session._battleQuit && total > 0 && total === session.queue.length;
   var mastered = sessMode === 'normal' ? buildP(gSt.mode).filter(function(p) {return getSt(gD[gk(gSt.mode,p)])==='master';}).length : kBuildP().filter(function(p) {return getSt(kD[kk(kSt.kind,kSt.axis,kSt.num,p)])==='master';}).length;
   document.getElementById('rv-t').textContent = total+'もん';
   document.getElementById('rv-a').textContent = acc+'%';
@@ -133,7 +133,7 @@ function hunterFinishOutcome() {
     var award = newAwards.shift();
     showGemUnlockEffect(award.img,award.master+' マスター！\n'+award.title+'ゲット！',nextAward);
   }
-  if (acc===100 && completed) {
+  if (correct===total && completed) {
     sndHunterPerfect();
     if (hunterEffectEnabled('perfect')) showPerfectEffect(nextAward); else nextAward();
   }

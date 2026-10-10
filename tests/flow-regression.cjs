@@ -1,9 +1,9 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const browser=await chromium.launch({headless:true,channel:'msedge'});try{
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.HUNTER_BROWSER?{executablePath:process.env.HUNTER_BROWSER}:{channel:'msedge'})});try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
  await page.goto('http://127.0.0.1:8874/hikizan_hunter.html');
  await page.evaluate(()=>{document.getElementById('start-screen').remove();sfxOn=false;voiceOn=false;getFx=()=>false;learningPrefs.recite='off';learningPrefs.battle='off';});
- const finishPractice=()=>page.evaluate(()=>{const p=sess.queue[sess.idx];chk(p.ans,null,p);endSess();});
+ const finishPractice=()=>page.evaluate(()=>{if(sess._countingDown)document.getElementById('hunter-countdown-skip').click();const p=sess.queue[sess.idx];chk(p.ans,null,p);endSess();});
  for(const [width,height] of [[1366,768],[960,540],[390,844],[360,640]]){
   await page.setViewportSize({width,height});await page.evaluate(()=>show('home'));
   assert(await page.locator('.hunter-course-panel').isVisible());assert(!await page.locator('.hunter-activity-panel').isVisible());assert(!await page.locator('.hunter-departure-panel').isVisible());
