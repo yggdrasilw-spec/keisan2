@@ -1,7 +1,7 @@
 // Battle observes accepted learning events; it never changes scoring or timing.
 (function () {
   'use strict';
-  var state=null, root, left, right, hp, name, caption, skip, result;
+  var state=null, root, left, right, hp, name, caption, skip, result, finalePanel;
   var animation=null, raf=0, syncRaf=0, finishTimer=0, preludeTimer=0, pending=null, unavailable=false;
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   function mode(){return ['normal','quiet','off'].indexOf(learningPrefs.battle)>=0?learningPrefs.battle:'normal';}
@@ -206,7 +206,7 @@
   function complete(){
     if(!pending)return;
     var p=pending;pending=null;clearTimeout(finishTimer);clearTimeout(preludeTimer);finishTimer=0;animation=null;
-    skip.hidden=true;stopDraw();
+    skip.hidden=true;root.classList.remove('is-finishing');root.setAttribute('aria-hidden','true');stopDraw();
     if(p.session===sess&&practiceOn()){state.ended=true;p.done();}
   }
   function finish(completed,done){
@@ -217,16 +217,19 @@
     if(result){result.hidden=!record;result.textContent='出会いを達成した幻獣：'+(endless()?state.kills:completed?1:0)+'体';}
     sync();update();
     if(!state.outcome||root.hidden){state.ended=true;return false;}
-    var lead=answerDelay();pending={session:sess,done:done};
-    function finale(){if(!pending)return;animation={type:state.outcome,start:performance.now(),duration:quiet()?350:2600};startDraw();}
+    var lead=completed?0:answerDelay();pending={session:sess,done:done};
+    finalePanel.querySelector('strong').textContent=state.outcome==='win'?(training()?'修行達成！':'コースクリア！'):'探索おわり！';
+    finalePanel.querySelector('span').textContent=state.outcome==='win'?state.enemy[1]+'と きずなを むすんだ！':'ここまで よく がんばったね！';
+    root.classList.add('is-finishing');root.removeAttribute('aria-hidden');
+    function finale(){if(!pending)return;animation={type:state.outcome,start:performance.now(),duration:quiet()?350:1400};startDraw();}
     if(lead)preludeTimer=setTimeout(finale,lead);else finale();
     skip.hidden=false;skip.textContent='結果へ進む ›';
     // Watchdog also resolves when requestAnimationFrame is throttled.
-    finishTimer=setTimeout(complete,lead+(quiet()?400:2750));update();startDraw();return true;
+    finishTimer=setTimeout(complete,lead+(quiet()?400:1550));update();startDraw();return true;
   }
   function cancel(reset){
     clearTimeout(finishTimer);clearTimeout(preludeTimer);finishTimer=0;pending=null;animation=null;stopDraw();
-    if(root)root.hidden=true;if(skip)skip.hidden=true;
+    if(root){root.hidden=true;root.classList.remove('is-finishing');root.setAttribute('aria-hidden','true');}if(skip)skip.hidden=true;
     var p=document.getElementById('practice');if(p){p.classList.remove('battle-layout');p.style.removeProperty('--battle-offset');}
     if(reset)state=null;
   }
@@ -235,6 +238,7 @@
   function init(){
     root=document.createElement('div');root.id='hunter-battle';root.hidden=true;root.setAttribute('aria-hidden','true');
     root.innerHTML='<div class="battle-wing battle-wing-left"><canvas width="96" height="108"></canvas><div class="battle-caption"></div></div><div class="battle-wing battle-wing-right"><div class="battle-enemy-info"><span></span><small>探索の進みぐあい</small><div class="battle-hp"><span></span></div></div><canvas width="96" height="108"></canvas></div>';
+    finalePanel=document.createElement('div');finalePanel.className='battle-finale';finalePanel.setAttribute('role','status');finalePanel.innerHTML='<strong></strong><span></span>';root.appendChild(finalePanel);
     document.body.appendChild(root);left=root.querySelector('.battle-wing-left canvas');right=root.querySelector('.battle-wing-right canvas');
     name=root.querySelector('.battle-enemy-info>span');hp=root.querySelector('.battle-hp span');caption=root.querySelector('.battle-caption');
     skip=document.createElement('button');skip.type='button';skip.id='battle-skip';skip.hidden=true;skip.onclick=complete;document.body.appendChild(skip);

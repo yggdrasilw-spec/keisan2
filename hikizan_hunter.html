@@ -1593,6 +1593,7 @@
               </div>
               <div id="hint-right-panel">
                 <div id="hint-right-text"></div>
+                <div id="hint-circle-source" aria-hidden="true"></div>
               </div>
             </div>
             <div id="hint-formula-box"></div>
@@ -3703,6 +3704,7 @@ function toggleHint1() {
     box.style.display = 'block';
     btn1.style.background = '#4A90D0'; btn1.style.borderColor = '#2A6090'; btn1.style.color = '#fff';
     hintVisible = true;
+    if (window.HunterBattle) HunterBattle.sync();
     hintStartProblem();
   } else {
     hintVisible = false;
@@ -3770,6 +3772,7 @@ function hintStartProblem() {
   hEl('hint-sum-formula').classList.remove('show');
   hEl('hint-right-text').innerHTML = '';
   hEl('hint-right-text').classList.remove('show');
+  hEl('hint-circle-source').style.height = '0px';
   hEl('hint-bottom-text').textContent = '';
   hEl('hint-final-formula').innerHTML = '';
   hEl('hint-final-formula').classList.remove('show');
@@ -3962,8 +3965,8 @@ function hjk1(M, S, B) {
   hMakeDots(M, B); hMakeDashCircles(S);
   hEl('hint-num-label').textContent = '' + M;
   hEl('hint-right-text').innerHTML =
-    'ここから<br><span class="hcol-blue" style="font-size:24px;font-weight:900;">' +
-    S + 'こ</span><br>ひきたい';
+    '<span class="hcol-blue" style="font-size:24px;font-weight:900;">' +
+    S + 'こ</span> ひくよ';
   hEl('hint-right-text').classList.add('show');
   if (B <= 0) {
     // ばらがない（a=10）→ 減減法は選べない、自動で減加法へ（bottom-textはhjk2に任せる）
@@ -3981,13 +3984,15 @@ function hjk1(M, S, B) {
     var rtEl = hEl('hint-right-text');
     var nkSpan = rtEl ? rtEl.querySelector('span') : null;
     if (!nkSpan || !zone) return;
-    var nkR = nkSpan.getBoundingClientRect();
-    var zR  = zone.getBoundingClientRect();
-    var circleSize = 22;
-    var cols = S <= 5 ? S : 5;
-    // 「◯こ」スパンの右端・垂直中央に配置（右+30px、上-20px調整）
-    var startX = nkR.right - zR.left + 4 + 30;
-    var startY = nkR.top - zR.top + (nkR.height - 20) / 2 - 20;
+    var circleSize = 24;
+    var cols = Math.min(S, 5);
+    // Reserve a real source area below the count, including on narrow screens.
+    var source = hEl('hint-circle-source');
+    source.style.height = (Math.ceil(S / cols) * circleSize - 4) + 'px';
+    var sourceRect = source.getBoundingClientRect();
+    var zR = zone.getBoundingClientRect();
+    var startX = sourceRect.left - zR.left;
+    var startY = sourceRect.top - zR.top;
     hintCircles.forEach(function(c, i) {
       var col = i % cols;
       var row = Math.floor(i / cols);

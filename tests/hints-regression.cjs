@@ -5,15 +5,19 @@ const assert=require('node:assert/strict');
  try {
  const page=await browser.newPage({viewport:{width:960,height:540}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
+ await page.context().addInitScript(()=>{
+  window.startSessionForTest=(...args)=>{const value=startSession(...args);document.getElementById('hunter-countdown-skip').click();return value;};
+  window.startChallengeForTest=(...args)=>{const value=startHunterChallenge(...args);document.getElementById('hunter-countdown-skip').click();return value;};
+ });
  await page.goto('http://127.0.0.1:8874/hikizan_hunter.html');
  await page.evaluate(()=>{document.getElementById('start-screen').remove();voiceOn=false;sfxOn=false;fxSettings.fx_perfect=false;fxSettings.fx_medal=false;fxSettings.fx_evolution=false;});
- await page.evaluate(()=>startSession([{a:8,b:3,ans:5}],1));
+ await page.evaluate(()=>startSessionForTest([{a:8,b:3,ans:5}],1));
  assert(await page.locator('#hint-btn-dots').isVisible());
  await page.locator('#hint-btn-dots').click();
  assert.equal(await page.locator('.hunter-dot').count(),10);
  assert.equal(await page.locator('.hunter-dot.subtracted').count(),3);
  assert.equal(await page.locator('.hunter-dot.empty').count(),2);
- await page.evaluate(()=>startSession([{a:13,b:9,ans:4}],1));
+ await page.evaluate(()=>startSessionForTest([{a:13,b:9,ans:4}],1));
  assert(await page.locator('#hint-btn-sakura').isVisible());
  await page.locator('#hint-btn-sakura').click();
  assert.equal(await page.locator('.hunter-sakura-message').innerText(),'10からひいて、たすよ。');
@@ -52,7 +56,7 @@ const assert=require('node:assert/strict');
   window.__hintSpeech=[]; window.__hintCancels=0; voiceOn=true;
   Object.defineProperty(window.speechSynthesis,'speak',{configurable:true,value:u=>window.__hintSpeech.push(u.text)});
   Object.defineProperty(window.speechSynthesis,'cancel',{configurable:true,value:()=>{window.__hintCancels++;}});
-  startSession([{a:13,b:9,ans:4}],1);
+  startSessionForTest([{a:13,b:9,ans:4}],1);
  });
  await page.locator('#hint-btn-sakura').click();
  assert((await page.evaluate(()=>window.__hintSpeech[0])).includes('10からひいて、たすよ。'));
@@ -63,7 +67,7 @@ const assert=require('node:assert/strict');
  console.log('PASS: changing methods cancels old narration and speaks the new explanation');
  for(const problem of [{a:13,b:8,ans:5},{a:10,b:9,ans:1},{a:18,b:9,ans:9}]){
   for(const branch of problem.a===10?['jukka']:['jukka','bara']){
-   await page.evaluate(p=>{startSession([p],1);toggleHint1();},problem);
+   await page.evaluate(p=>{startSessionForTest([p],1);toggleHint1();},problem);
    await page.locator('#hint-next-btn').click();
    if(problem.a!==10)await page.locator(branch==='jukka'?'#hint-btn-jukka':'#hint-btn-bara').click();
    else await page.waitForTimeout(700);
@@ -77,8 +81,8 @@ const assert=require('node:assert/strict');
  }
  await page.screenshot({path:'tests/hint-complete.png'});
  console.log('PASS: dot hints, both subtraction methods, 10-minus, largest borrowing problem');
- await page.evaluate(()=>{startSession([{a:10,b:8,ans:2}],1);toggleHint1();});await page.locator('#hint-next-btn').click();
- await page.evaluate(()=>{startSession([{a:13,b:8,ans:5}],1);toggleHint1();});await page.waitForTimeout(800);
+ await page.evaluate(()=>{startSessionForTest([{a:10,b:8,ans:2}],1);toggleHint1();});await page.locator('#hint-next-btn').click();
+ await page.evaluate(()=>{startSessionForTest([{a:13,b:8,ans:5}],1);toggleHint1();});await page.waitForTimeout(800);
  assert.equal(await page.locator('#hint-next-btn').innerText(),'はじめる');assert.equal(await page.evaluate(()=>hintStep),0);
  await page.evaluate(()=>toggleHint2());
  const frame=page.frameLocator('#hint-soroban-frame');

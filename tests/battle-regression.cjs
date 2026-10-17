@@ -5,11 +5,15 @@ const assert=require('node:assert/strict');
  try{
  const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
+ await page.context().addInitScript(()=>{
+  window.startSessionForTest=(...args)=>{const value=startSession(...args);document.getElementById('hunter-countdown-skip').click();return value;};
+  window.startChallengeForTest=(...args)=>{const value=startHunterChallenge(...args);document.getElementById('hunter-countdown-skip').click();return value;};
+ });
  await page.goto(`http://127.0.0.1:${process.env.QA_PORT||8874}/hikizan_hunter.html`);
  await page.evaluate(()=>{document.getElementById('start-screen').remove();sfxOn=false;voiceOn=false;getFx=()=>false;learningPrefs.missExplanation=false;});
  const snap=()=>page.evaluate(()=>HunterBattle.snapshot());
  async function start(count=20,course='no'){
-  await page.evaluate(({count,course})=>{show('home');learningPrefs.recite='off';learningPrefs.battle='normal';gSt.mode=course;gSt.filt='all';startSession(Array.from({length:count},()=>({a:13,b:8,ans:5})),count);},{count,course});
+  await page.evaluate(({count,course})=>{show('home');learningPrefs.recite='off';learningPrefs.battle='normal';gSt.mode=course;gSt.filt='all';startSessionForTest(Array.from({length:count},()=>({a:13,b:8,ans:5})),count);},{count,course});
   await page.waitForFunction(()=>HunterBattle.snapshot()?.visible);
  }
  const answer=ok=>page.evaluate(ok=>{const p=sess.queue[sess.idx];chk(ok?p.ans:-99,null,p);clearNextQuestionTimer();},ok);
@@ -63,38 +67,38 @@ const assert=require('node:assert/strict');
  assert.equal(roster.length,50);assert.equal(new Set(roster.map(r=>r.key)).size,50);
  for(const [course,key]of [['no','easy'],['borrow','hard'],['mix','mix'],['ten','ten']]){
   for(const scope of [20,'all']){
-   await page.evaluate(({course,scope})=>{show('home');gSt.mode=course;startSession(buildP(course),scope);},{course,scope});
+   await page.evaluate(({course,scope})=>{show('home');gSt.mode=course;startSessionForTest(buildP(course),scope);},{course,scope});
    assert.equal((await snap()).enemy[0],course==='ten'?'ten_all':key+'_'+(scope===20?'20':'all'));
   }
  }
  for(const d of await page.evaluate(()=>KOTSU_IMG_DEFS)){
-  await page.evaluate(d=>{show('home');kSt.kind=d.kind;kSt.axis=d.axis;kSt.num=d.num;kStart();},d);
+  await page.evaluate(d=>{show('home');kSt.kind=d.kind;kSt.axis=d.axis;kSt.num=d.num;kStart();document.getElementById('hunter-countdown-skip').click();},d);
   assert.equal((await snap()).enemy[0],d.key);assert.equal((await snap()).enemy[1],roster.find(r=>r.key===d.key).name);
  }
  await page.evaluate(()=>{ACH_BADGE_DEFS.forEach(d=>badgeData[d.key]={date:'test'});['no','ten','borrow','mix'].forEach(c=>storageSaveText('hikizan_challenge_'+c+'_shinsoku_clear','1'));});
  for(const course of ['no','ten','borrow','mix'])for(const tier of ['shinsoku','super']){
-  await page.evaluate(({course,tier})=>{show('home');gSt.mode=course;startHunterChallenge(tier);},{course,tier});assert.equal((await snap()).enemy[0],course+'_'+tier);
+  await page.evaluate(({course,tier})=>{show('home');gSt.mode=course;startChallengeForTest(tier);},{course,tier});assert.equal((await snap()).enemy[0],course+'_'+tier);
  }
- await page.evaluate(()=>{show('home');gSt.mode='no';startHunterChallenge('mugen');});await page.waitForFunction(()=>HunterBattle.snapshot().visible);
+ await page.evaluate(()=>{show('home');gSt.mode='no';startChallengeForTest('mugen');});await page.waitForFunction(()=>HunterBattle.snapshot().visible);
  for(let i=0;i<21;i++){if(i)await next();await answer(true);if(i===15)assert.equal((await snap()).enemy[0],'easy_all');}
  assert.equal((await snap()).kills,4);assert.equal((await snap()).hp,80);
  await next();await answer(false);assert.equal((await snap()).progress,21);assert.equal((await snap()).kills,4);assert.equal((await snap()).outcome,'retreat');
  await page.locator('#battle-skip').click();assert.match(await page.locator('#battle-result').innerText(),/4体/);
  const before=await page.evaluate(()=>JSON.stringify(gD));
- await page.evaluate(()=>{show('home');startHunterChallenge('shinsoku');sess.startTime=Date.now()-2500;});await page.waitForFunction(()=>document.getElementById('result').classList.contains('on'));assert.match(await page.locator('#rs2').innerText(),/時間ぎれ/);
+ await page.evaluate(()=>{show('home');startChallengeForTest('shinsoku');sess.startTime=Date.now()-2500;});await page.waitForFunction(()=>document.getElementById('result').classList.contains('on'));assert.match(await page.locator('#rs2').innerText(),/時間ぎれ/);
  assert.equal(await page.evaluate(()=>JSON.stringify(gD)),before);
  console.log('PASS: 50 reward mappings, existing badge rematches, endless 5/20 cycle, timeout/terminal miss excludes unfinished enemy, challenge scores isolated');
  for(const [count,stage]of [[0,1],[8,2],[18,3],[28,4]]){
-  await page.evaluate(count=>{show('home');badgeData={};const defs=ACH_BADGE_DEFS.concat(KOTSU_IMG_DEFS);defs.slice(0,count).forEach(d=>badgeData[d.axis?'kotsu_'+d.key:d.key]={date:'test'});gSt.mode='no';startSession([{a:13,b:8,ans:5}],1);},count);
+  await page.evaluate(count=>{show('home');badgeData={};const defs=ACH_BADGE_DEFS.concat(KOTSU_IMG_DEFS);defs.slice(0,count).forEach(d=>badgeData[d.axis?'kotsu_'+d.key:d.key]={date:'test'});gSt.mode='no';startSessionForTest([{a:13,b:8,ans:5}],1);},count);
   assert.equal((await snap()).stage,stage);await page.waitForFunction(()=>HunterBattle.snapshot().visible);
  }
- await page.evaluate(()=>{show('home');badgeData={};gD={};kD={};learningPrefs.battle='normal';gSt.mode='ten';startSession(buildP('ten'),'all');});
+ await page.evaluate(()=>{show('home');badgeData={};gD={};kD={};learningPrefs.battle='normal';gSt.mode='ten';startSessionForTest(buildP('ten'),'all');});
  await page.waitForFunction(()=>HunterBattle.snapshot().visible);
  for(let i=0;i<9;i++){if(i)await next();await page.evaluate(()=>{sess.startTime=Date.now()-100;});await answer(true);}
  await page.evaluate(()=>{sess.idx=sess.queue.length;showP();finish();});assert((await snap()).finishing);
  assert.equal(await page.evaluate(()=>!!badgeData.ten_all),false);await page.locator('#battle-skip').click();assert.equal(await page.evaluate(()=>!!badgeData.ten_all),true);
  const stars=await page.evaluate(()=>HunterHud.getStarCount());await page.evaluate(()=>finish());assert.equal(await page.evaluate(()=>HunterHud.getStarCount()),stars);
- await page.evaluate(()=>{show('home');badgeData={};gD={};kD={};gSt.mode='ten';startSession(buildP('ten'),'all');});await page.waitForFunction(()=>HunterBattle.snapshot().visible);
+ await page.evaluate(()=>{show('home');badgeData={};gD={};kD={};gSt.mode='ten';startSessionForTest(buildP('ten'),'all');});await page.waitForFunction(()=>HunterBattle.snapshot().visible);
  for(let i=0;i<9;i++){if(i)await next();await answer(false);}await page.evaluate(()=>{sess.idx=sess.queue.length;showP();});assert.equal((await snap()).outcome,'win');await page.locator('#battle-skip').click();assert.equal(await page.evaluate(()=>!!badgeData.ten_all),false);
  console.log('PASS: four growth thresholds, conditional medals, result/reward runs once after animation');
  await start();await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(80);
@@ -103,11 +107,12 @@ const assert=require('node:assert/strict');
  assert.equal(await page.evaluate(()=>JSON.parse(hunterBackupPayload().values.hikizan_learning_v1).battle),'quiet');
  await page.reload();assert.equal(await page.evaluate(()=>learningPrefs.battle),'quiet');
  await page.evaluate(()=>{document.getElementById('start-screen').remove();sfxOn=false;voiceOn=false;getFx=()=>false;learningPrefs.missExplanation=false;HunterBattleArt.draw=()=>{throw Error('deliberate optional art failure');};});
- await page.evaluate(()=>{gSt.mode='no';startSession([{a:13,b:8,ans:5}],1);});await page.waitForTimeout(400);assert.equal((await snap()).visible,false);
+ await page.evaluate(()=>{gSt.mode='no';startSessionForTest([{a:13,b:8,ans:5}],1);});await page.waitForTimeout(400);assert.equal((await snap()).visible,false);
  await answer(true);await page.evaluate(()=>{sess.idx=1;showP();});assert(await page.locator('#result').isVisible());assert.deepEqual(errors,[]);
  console.log('PASS: reduced motion, settings persist/backup, drawing failure preserves learning, zero page errors');
  const broken=await browser.newPage({viewport:{width:1280,height:720}});await broken.route('https://**/*',r=>r.abort());await broken.route('**/img/battle/*.png',r=>r.abort());
- await broken.goto(`http://127.0.0.1:${process.env.QA_PORT||8874}/hikizan_hunter.html`);await broken.evaluate(()=>{document.getElementById('start-screen').remove();sfxOn=false;voiceOn=false;getFx=()=>false;learningPrefs.missExplanation=false;startSession([{a:10,b:10,ans:0}],1);});
+ await broken.addInitScript(()=>{window.startSessionForTest=(...args)=>{const value=startSession(...args);document.getElementById('hunter-countdown-skip').click();return value;};});
+ await broken.goto(`http://127.0.0.1:${process.env.QA_PORT||8874}/hikizan_hunter.html`);await broken.evaluate(()=>{document.getElementById('start-screen').remove();sfxOn=false;voiceOn=false;getFx=()=>false;learningPrefs.missExplanation=false;startSessionForTest([{a:10,b:10,ans:0}],1);});
  await broken.waitForFunction(()=>Object.values(HunterBattleArt.status()).includes('failed'));
  assert.equal(await broken.evaluate(()=>HunterBattle.snapshot().visible),false);
  await broken.evaluate(()=>{chk(0,null,sess.queue[0]);clearNextQuestionTimer();sess.idx=1;showP();});assert(await broken.locator('#result').isVisible());await broken.close();

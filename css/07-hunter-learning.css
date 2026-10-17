@@ -31,3 +31,9 @@
   #hint-dot-row-area {gap:6px; flex-wrap:wrap;}
   #hint-right-panel {width:auto; max-width:100%;}
 }
+
+/* Leave visible space between the dashed take-away circles. */
+#practice .hint-dot-row{gap:9px;}
+#practice #hint-dot-zone{gap:8px;}
+#practice #hint-right-panel{width:120px;min-width:120px;}
+#hint-circle-source{width:116px;margin-top:8px;}

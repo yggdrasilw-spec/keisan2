@@ -28,3 +28,22 @@
 .hunter-review-bar button {padding:12px 20px;border:0;border-radius:12px;background:#6257dd;color:white;font:inherit;font-weight:800;cursor:pointer;}
 .hunter-review-bar button:disabled {background:#878797;cursor:default;}
 #practice.hunter-review-active .practice-hint-panel {display:block!important;}
+
+/* Course completion brings the battle into focus while results are prepared. */
+.battle-finale{display:none;}
+#hunter-battle.is-finishing{z-index:10000;background:#141e2b;pointer-events:auto;}
+#hunter-battle.is-finishing .battle-finale{display:flex;position:absolute;top:calc(50% - 200px);left:16px;right:16px;align-items:center;flex-direction:column;gap:12px;text-align:center;color:#fff5cd;}
+.battle-finale strong{font-size:clamp(28px,4vw,48px);line-height:1.2;text-shadow:0 3px 0 #765020;}
+.battle-finale span{font-size:clamp(18px,2vw,24px);font-weight:800;color:#fff;}
+#hunter-battle.is-finishing .battle-wing{bottom:calc(50% - 140px);}
+#hunter-battle.is-finishing .battle-wing-left{left:calc(50% - 240px);}
+#hunter-battle.is-finishing .battle-wing-right{right:calc(50% - 240px);}
+#hunter-battle.is-finishing .battle-caption,#hunter-battle.is-finishing .battle-enemy-info{color:#fff5cd;font-size:16px;}
+#hunter-battle.is-finishing .battle-enemy-info{display:none;}
+@media(min-width:1500px) and (min-height:850px){
+  #hunter-battle.is-finishing .battle-finale{top:calc(50% - 255px);}
+  #hunter-battle.is-finishing .battle-wing-left{left:calc(50% - 300px);}
+  #hunter-battle.is-finishing .battle-wing-right{right:calc(50% - 300px);}
+}
+
+#hunter-battle.is-finishing .battle-finale span{max-width:min(90vw,800px);overflow-wrap:anywhere;}
