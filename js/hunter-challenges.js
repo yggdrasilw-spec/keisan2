@@ -32,7 +32,7 @@
     document.getElementById('res-again').onclick=function(){startHunterChallenge(mode);};
   };
   var baseStart=startSession;
-  startSession=function(ps,cap){stopClock();baseStart(ps,cap);};
+  startSession=function(ps,cap,borrowRound){stopClock();baseStart(ps,cap,borrowRound);};
   var baseQuestion=showP;
   showP=function(){
     if(sess._countingDown)return;

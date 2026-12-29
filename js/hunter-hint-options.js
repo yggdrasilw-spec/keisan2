@@ -57,6 +57,11 @@
   }
   dotsButton.addEventListener('click', function () { openStatic('dots'); });
   sakuraButton.addEventListener('click', function () { openStatic('sakura'); });
+  [dotsButton,sakuraButton,stepsButton,sorobanButton].forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (sess?.borrowRound && !button.hidden && !sess._answerSubmitted) sess._hintedIndex = sess.idx;
+    }, true);
+  });
   stepsButton.addEventListener('click', closeStatic, true);
   sorobanButton.addEventListener('click', closeStatic, true);
   hintSetProblem = function (p) { closeStatic(); originalSetProblem(p); sync(); };

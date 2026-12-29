@@ -1330,6 +1330,7 @@
 <div id="start-screen" onclick="hikizanStartTap()">
   <img id="start-screen-img" src="img/title.png" alt="タイトル" onerror="this.style.display='none'">
   <div id="start-screen-tap"><span id="start-screen-tap-inner">タップで スタート</span></div>
+  <button type="button" id="hunter-borrow-start" class="go-btn go-btn-all" hidden>くりさがり 6もんを はじめる</button>
 </div>
 <div id="app">
 
@@ -1535,7 +1536,15 @@
 </div>
 
 <!-- 練習 -->
+<style>
+#hunter-borrow-start[hidden], #hunter-borrow-return[hidden], #hunter-borrow-read[hidden] { display:none !important; }
+#hunter-borrow-return:not([hidden]) { display:inline-flex; min-height:44px; align-items:center; text-decoration:none; }
+#hunter-borrow-cue { text-align:center; font-weight:700; }
+#hunter-borrow-read { min-height:44px; }
+</style>
 <div id="practice" class="sc">
+  <p id="hunter-borrow-cue" hidden>くりさがり 6もん。じかんを 気にせず とこう。</p>
+  <button type="button" class="bkbtn" id="hunter-borrow-read" hidden>しきを よみあげる</button>
   <div class="ptop">
     <span class="pctr" id="pctr">1/10</span>
     <span class="pbdg" id="pbdg">-</span>
@@ -1827,6 +1836,7 @@
 </div>
 <!-- やめるボタン -->
 <div id="quit-bar">
+  <a class="quit-btn" id="hunter-borrow-return" hidden href="../sansu-hitotsuzutsu/#borrow/4">ひとつずつへ もどる</a>
   <button class="quit-btn" onclick="endSess()">← やめる</button>
 </div>
 
@@ -2414,6 +2424,7 @@ function copyHunterPresetUrl() {
 function applyHunterPreset() {
   var params;
   try { params = new URLSearchParams(window.location.search || ''); } catch (e) { return; }
+  if (params.get('practice') === 'borrow-v1') return;
   if (params.get('preset') !== '1') return;
   var mode = params.get('mode');
   var filt = params.get('filt');
@@ -2668,14 +2679,22 @@ function showAllMasterPopup() {
   document.getElementById('all-master-popup').style.display = 'flex';
 }
 
-function startSession(ps, limit) {
+function startBorrowRound() {
+  selMode('borrow');
+  selFilt('all');
+  answerMode = 'calc';
+  startSession(HunterBorrowRound.questions(buildP('borrow')),HunterBorrowRound.limit,true);
+}
+
+function startSession(ps, limit, borrowRound) {
   clearNextQuestionTimer();
   var cap = (limit === 'all') ? ps.length : (typeof limit === 'number' ? limit : 20);
-  if (hunterQuestionLimit) cap = Math.min(cap, hunterQuestionLimit);
+  if (hunterQuestionLimit && !borrowRound) cap = Math.min(cap, hunterQuestionLimit);
   var weak=[],rest=[];
   for (var i=0;i<ps.length;i++){var st=getSt(gD[gk(gSt.mode,ps[i])]);if(st==='weak')weak.push(ps[i]);else rest.push(ps[i]);}
   sess={queue:sh(sh(weak).concat(sh(rest))).slice(0,Math.min(ps.length,cap)),idx:0,results:[],streak:0,startTime:0,_kotsuMasterShown:false};
-  sess.questionTimeLimitMs = hunterPresetTimeLimit * 1000;
+  sess.borrowRound = borrowRound === true;
+  sess.questionTimeLimitMs = sess.borrowRound ? 0 : hunterPresetTimeLimit * 1000;
   sess.scope = (limit === 'all') ? 'all' : 20;
   sessMode='normal';
   var bdg=document.getElementById('pbdg');
@@ -2689,8 +2708,10 @@ function startSession(ps, limit) {
   document.getElementById('rt2').className='rt2';
   document.getElementById('res-again').className='rag';
   document.getElementById('res-back').onclick=function(){show('home');};
-  document.getElementById('res-again').onclick=start;
-  show('practice'); beginCountdown(showP);
+  document.getElementById('res-again').onclick=sess.borrowRound ? startBorrowRound : start;
+  HunterBorrowRound.setup(sess);
+  show('practice');
+  if (sess.borrowRound) showP(); else beginCountdown(showP);
 }
 
 // ======================================================
@@ -2757,7 +2778,7 @@ function showP() {
   var calcgrid = document.getElementById('calcgrid');
   var hwArea = document.getElementById('hw-area');
   var ansTabs = document.getElementById('ans-mode-tabs');
-  if (ansTabs) ansTabs.style.display = 'flex';
+  if (ansTabs) ansTabs.style.display = sess.borrowRound ? 'none' : 'flex';
   if (answerMode === 'calc') {
     if (agrid) agrid.style.display = 'none';
     if (calcgrid) calcgrid.style.display = 'grid';
@@ -2779,6 +2800,7 @@ function showP() {
   if (sess._timedIndex !== sess.idx) { sess.startTime = Date.now(); sess._timedIndex = sess.idx; }
   document.getElementById('ptimer').textContent='⏱ 0.0 びょう' + (sess.questionTimeLimitMs ? ' / '+Number(hunterPresetTimeLimit).toFixed(1)+'びょう' : '');
   if (tIv) clearInterval(tIv);
+  if (sess.borrowRound) return;
   tIv = setInterval(function(){
     var elapsed = Date.now() - sess.startTime;
     var timer = document.getElementById('ptimer');
@@ -2818,7 +2840,7 @@ function chk(v,btn,p) {
   var el=Date.now()-sess.startTime, ok=v===p.ans;
   fitEq(p.a+' ー '+p.b+' ＝ '+p.ans);
   // 記録
-  if (sessMode==='normal') {
+  if (sessMode==='normal' && !sess.borrowRound) {
     var k=gk(gSt.mode,p);
     if (!gD[k]) gD[k]={att:0,cor:0,t:0};
     gD[k].att++; if(ok)gD[k].cor++; gD[k].t+=el; gD[k].last={ok:ok,el:el};
@@ -2829,9 +2851,11 @@ function chk(v,btn,p) {
     kD[k2].att++; if(ok)kD[k2].cor++; kD[k2].t+=el; kD[k2].last={ok:ok,el:el};
     lsSave(LS_KD, kD);
   }
-  sess.results.push({p:p,el:el,ok:ok});
+  var result = {p:p,el:el,ok:ok};
+  if (sess.borrowRound) result.hinted = sess._hintedIndex===sess.idx;
+  sess.results.push(result);
   if(window.HunterBattle)HunterBattle.answer(ok);
-  NinjaRaid.answer(ok);
+  if (!sess.borrowRound) NinjaRaid.answer(ok);
   var fbl=document.getElementById('fbl');
   var abtns=document.querySelectorAll('.abtn');
   for (var i=0;i<abtns.length;i++) abtns[i].onclick=null;
@@ -2843,14 +2867,14 @@ function chk(v,btn,p) {
   }
   if (ok) {
     sess.streak++;
-    var isFast = isMasterTime(el);
+    var isFast = !sess.borrowRound && isMasterTime(el);
     showImg('seikai', 600);
     throwShurikenBurst(btn, sess.streak >= 10 ? 10 : (sess.streak >= 5 ? 5 : (sess.streak >= 3 ? 3 : 1)));
     if (sess.streak >= 3) sndStreak(sess.streak);
     else if (isFast) sndFast();
     else sndCorrect();
     var sec=el/1000, praiseMsg=getPraiseMsg(sec);
-    hSpeak(praiseMsg);
+    hSpeak(sess.borrowRound ? 'せいかい！' : praiseMsg);
     if (sess.streak >= 3) fbl.textContent='🔥 '+sess.streak+'れんぞく！ せいかい！';
     else if (isFast) fbl.textContent='⚡ はやい！ せいかい！';
     else fbl.textContent='✓ せいかい！';
@@ -2876,7 +2900,7 @@ function endSess() {
   sess._sessionEnding = true;
   clearNextQuestionTimer();
   if (tIv){clearInterval(tIv);tIv=null;}
-  if ((!sess.results||!sess.results.length)&&!sess.hunterChallenge){show((sessMode==='drill')?'kotsu-sub':'home');return;}
+  if ((!sess.results||!sess.results.length)&&!sess.hunterChallenge&&!sess.borrowRound){show((sessMode==='drill')?'kotsu-sub':'home');return;}
   finish();
 }
 
@@ -4983,7 +5007,10 @@ function hikizanStartTap() {
   } catch (e) {}
   ss.classList.add('hide');
   setTimeout(function () { ss.style.display = 'none'; }, 460);
-  if (window.__hunterPresetPending) {
+  if (HunterBorrowRound.requested()) {
+    window.__hunterPresetPending = false;
+    setTimeout(startBorrowRound, 480);
+  } else if (window.__hunterPresetPending) {
     window.__hunterPresetPending = false;
     setTimeout(function () { start('all'); }, 480);
   }
@@ -5024,7 +5051,8 @@ function textToHira(txt) {
 <script src="./js/17-recitation.js"></script>
 <script src="./js/18-raid.js"></script>
 <script src="./js/hunter-speed-badges.js"></script>
-<script src="./js/hunter-progression.js"></script>
+<script src="./js/hunter-borrow-round.js?v=1"></script>
+<script src="./js/hunter-progression.js?v=borrow-round1"></script>
 <script src="./js/ninja/00-fx-settings.js"></script>
 <script src="./js/ninja/04-settings-fx.js"></script>
 <script src="./js/hunter-session-effects.js"></script>
@@ -5036,10 +5064,10 @@ function textToHira(txt) {
 <script src="./js/hunter-shop-catalog.js"></script>
 <script src="./js/hunter-shop-debug.js"></script>
 <script src="./js/hunter-refresh.js"></script>
-<script src="./js/hunter-challenges.js"></script>
+<script src="./js/hunter-challenges.js?v=borrow-round1"></script>
 <script src="./js/hunter-lore.js"></script>
-<script src="./js/hunter-flow.js"></script>
-<script src="./js/hunter-hint-options.js"></script>
+<script src="./js/hunter-flow.js?v=borrow-round1"></script>
+<script src="./js/hunter-hint-options.js?v=borrow-round1"></script>
 <script src="./js/hunter-sakura-lesson.js"></script>
 <script src="./js/hunter-answer-review.js"></script>
 <script src="./js/hunter-battle-roster.js"></script>

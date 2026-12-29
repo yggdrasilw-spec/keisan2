@@ -104,6 +104,11 @@ closeAllMasterPopup = function() {
 };
 function hunterFinishOutcome() {
   var session = sess, results = session.results || [];
+  if (session.borrowRound) {
+    show('result');
+    HunterBorrowRound.showResult(session);
+    return;
+  }
   var total = results.length, correct = results.filter(function(r) {return r.ok;}).length;
   var acc = total ? Math.round(correct / total * 100) : 0;
   var elapsed = results.reduce(function(sum,r) {return sum+r.el;},0);

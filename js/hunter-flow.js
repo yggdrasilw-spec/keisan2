@@ -38,7 +38,10 @@
     var oldSelMode=selMode;selMode=function(mode){oldSelMode(mode);openPractice(true);};
     var oldShow=show;show=function(screen){if(screen!=='home')menu.close();var result=oldShow(screen);if(screen==='home')openCourses(false);return result;};
     document.querySelector('#kotsu-home .bkbtn').onclick=function(){show('home');openPractice(true);};
-    var oldStartSession=startSession;startSession=function(ps,limit){oldStartSession(ps,limit);document.getElementById('res-back').onclick=function(){show('home');openPractice(true);};};
+    var oldStartSession=startSession;startSession=function(ps,limit,borrowRound){
+      oldStartSession(ps,limit,borrowRound);
+      if(!sess.borrowRound)document.getElementById('res-back').onclick=function(){show('home');openPractice(true);};
+    };
     var oldEndSess=endSess;endSess=function(){var result=oldEndSess();if(home.classList.contains('on'))openPractice(true);return result;};
     var challenges=document.getElementById('hunter-challenge-launch');
     if(challenges)activity.appendChild(challenges);
